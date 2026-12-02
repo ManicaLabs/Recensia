@@ -4,10 +4,6 @@
   },
   "title": "Confidentialité et données",
   "lead": "Recensia est conçu pour ne rien conserver : ni compte, ni base de données, ni serveur de stockage. Cette page décrit ce qui circule, et où.",
-  "draft": {
-    "title": "Texte à faire valider",
-    "text": "Ce texte est un projet. Il doit être relu et validé (exemption de consentement de la mesure d'audience, mentions RGPD, éditeur du site) avant toute diffusion officielle."
-  },
   "toc_label": "Sur cette page",
   "summary": {
     "title": "En bref",

@@ -113,8 +113,6 @@ export async function render(root, { ctx }) {
       h('h1', null, t('privacy.title')),
       h('p', { class: 'lead' }, t('privacy.lead'))),
 
-    callout('warn', h('p', null, h('strong', null, t('privacy.draft.title')), ' — ', t('privacy.draft.text'))),
-
     h('section', { class: 'card summary-card', 'aria-labelledby': 'privacy-summary-title' },
       h('h2', { id: 'privacy-summary-title' }, t('privacy.summary.title')),
       h('ul', { class: 'check-list', role: 'list' },

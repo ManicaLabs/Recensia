@@ -1,6 +1,6 @@
 {
   "name": "recensia",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "description": "Registre des usages IA en entreprise — PWA sans serveur",
   "type": "module",

@@ -2,7 +2,7 @@
 // Régénérer avec « node tools/precache.mjs » ou « node tools/check.mjs --fix ».
 // integrity : empreinte SHA-256 de chaque fichier, vérifiée par sw.js avant de servir une copie du cache.
 self.__RECENSIA_PRECACHE = {
-  version: '1.2.1-073705c1',
+  version: '1.2.2-7c731957',
   files: [
     './apple-touch-icon.png',
     './config.js',
@@ -135,7 +135,7 @@ self.__RECENSIA_PRECACHE = {
   ],
   integrity: {
     './apple-touch-icon.png': 'sha256-bpQ+zvSvaW4CnFWKh20QHjoRMGTW3onKfff1P0X1vM0=',
-    './config.js': 'sha256-wClOUQx/eU28Al37YQRGQixAtc3SJX4zjssXjxuzgkU=',
+    './config.js': 'sha256-akBvjdWgFK1VVmooAqHntWk14cPeBegvB/nEMSedEoA=',
     './data/actions.json': 'sha256-dADusAKNTt8YVkFWcFRKtGCUoFAsUZEhkpQGXe+zYhM=',
     './data/channels.json': 'sha256-e+iAYzcq68gU7InB74IboPWWN67GUtyu5UoSWDHxwxQ=',
     './data/demo-company.json': 'sha256-FXh+bwLbgeY2DBtCgepetzTzKFVtym3vcp398yovb5Y=',
@@ -188,7 +188,7 @@ self.__RECENSIA_PRECACHE = {
     './src/i18n/fr/import_link.json': 'sha256-fdjExlOutVZy3Jn7elQrLnER0gsRkK80BjWNnhTrMjA=',
     './src/i18n/fr/new.json': 'sha256-EcJ1q69wO7OcjAV5AP/tH5Nkbm/U8AdQChfv2SkV73E=',
     './src/i18n/fr/not_found.json': 'sha256-OvAEO+6V/H5BsoX/KZWBm8kXJ1FSHojml3ph6tybBGA=',
-    './src/i18n/fr/privacy.json': 'sha256-5tNv74Bw1ygIAATGA9nyi42+yxLWwjuJCaA/UqWtxwE=',
+    './src/i18n/fr/privacy.json': 'sha256-t0Oa68UhYRpmVeLmH7N/yvYaweWp17QiTKZ8bVQs/Ew=',
     './src/i18n/fr/questionnaire.json': 'sha256-+MuQVB9Vc5yXhNZEa70Q94mK7s1UmBD/EoxH4d6awVw=',
     './src/i18n/fr/registry.json': 'sha256-TMJGUBT7KrqJsQd2WzNvkiSNoNwCvvTS66Y62GorNk8=',
     './src/i18n/fr/report.json': 'sha256-ZvBepntTCV4Zlj8PGMYC34gHwQo15gGma6TDg45z1ns=',
@@ -258,7 +258,7 @@ self.__RECENSIA_PRECACHE = {
     './src/views/new/build-campaign.js': 'sha256-8D0Z1BuQ4OaT2lDnqo3EDZjeqF3snupbmSqTtpKS6R0=',
     './src/views/new/share-helpers.js': 'sha256-5wHV7Hrh55vXxEF9PRPQWn2rdJZapvEoPlmJgeu7hBs=',
     './src/views/not-found.js': 'sha256-wtOhhqsAjdCH6GHg7rI25mcRlj2ATFjPdMnEyQOGDjk=',
-    './src/views/privacy.js': 'sha256-4tq7DSASd+r3Mr6LjhM/2902iKQW6DVMFEyYH3K0b1E=',
+    './src/views/privacy.js': 'sha256-TVE9CMt2KzPVld/8AoLd+j23NP04k2gQQFT5qAPyRZc=',
     './vendor/fflate.mjs': 'sha256-jMH2h+AVnpd63ba4XidNvRHmIs8VH0/Le4XUliLqQ+c=',
     './vendor/qrcode.mjs': 'sha256-6pHXEYpTlSiRcNqEi3xnWLmWFjv7zPMSWRq2WkkRt8A=',
     './vendor/xlsx.mjs': 'sha256-Gg+wYu6XgbE/Zoc3GyAqrvxTts5VtTDAJ+AfnAh7d9s=',
