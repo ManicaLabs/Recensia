@@ -2,7 +2,7 @@
 // Régénérer avec « node tools/precache.mjs » ou « node tools/check.mjs --fix ».
 // integrity : empreinte SHA-256 de chaque fichier, vérifiée par sw.js avant de servir une copie du cache.
 self.__RECENSIA_PRECACHE = {
-  version: '1.2.0-46c90da3',
+  version: '1.2.1-073705c1',
   files: [
     './apple-touch-icon.png',
     './config.js',
@@ -135,7 +135,7 @@ self.__RECENSIA_PRECACHE = {
   ],
   integrity: {
     './apple-touch-icon.png': 'sha256-bpQ+zvSvaW4CnFWKh20QHjoRMGTW3onKfff1P0X1vM0=',
-    './config.js': 'sha256-5ut7YBtBmOORxt58fqQJ2pEhAkOREAFdwkLWL9qB/+U=',
+    './config.js': 'sha256-wClOUQx/eU28Al37YQRGQixAtc3SJX4zjssXjxuzgkU=',
     './data/actions.json': 'sha256-dADusAKNTt8YVkFWcFRKtGCUoFAsUZEhkpQGXe+zYhM=',
     './data/channels.json': 'sha256-e+iAYzcq68gU7InB74IboPWWN67GUtyu5UoSWDHxwxQ=',
     './data/demo-company.json': 'sha256-FXh+bwLbgeY2DBtCgepetzTzKFVtym3vcp398yovb5Y=',
@@ -188,7 +188,7 @@ self.__RECENSIA_PRECACHE = {
     './src/i18n/fr/import_link.json': 'sha256-fdjExlOutVZy3Jn7elQrLnER0gsRkK80BjWNnhTrMjA=',
     './src/i18n/fr/new.json': 'sha256-EcJ1q69wO7OcjAV5AP/tH5Nkbm/U8AdQChfv2SkV73E=',
     './src/i18n/fr/not_found.json': 'sha256-OvAEO+6V/H5BsoX/KZWBm8kXJ1FSHojml3ph6tybBGA=',
-    './src/i18n/fr/privacy.json': 'sha256-xnzrSejitGtSwYM1D8OnMxYqsZsKyAA0lXf0AAZf1/g=',
+    './src/i18n/fr/privacy.json': 'sha256-5tNv74Bw1ygIAATGA9nyi42+yxLWwjuJCaA/UqWtxwE=',
     './src/i18n/fr/questionnaire.json': 'sha256-+MuQVB9Vc5yXhNZEa70Q94mK7s1UmBD/EoxH4d6awVw=',
     './src/i18n/fr/registry.json': 'sha256-TMJGUBT7KrqJsQd2WzNvkiSNoNwCvvTS66Y62GorNk8=',
     './src/i18n/fr/report.json': 'sha256-ZvBepntTCV4Zlj8PGMYC34gHwQo15gGma6TDg45z1ns=',

@@ -498,7 +498,7 @@ Décisions prises pendant l'implémentation, là où le CDC était ambigu. Toute
 - ✅ **v1.1 — mesure d'audience** : GoatCounter branché sur le compte `manica` (commun avec Check-up IA), chemins préfixés `recensia` et titres « Recensia · … », script `count.v5.js` figé avec SRI, CSP restreinte à `manica.goatcounter.com`, refus de la mesure sur la page de confidentialité (clé `skipgc` partagée).
 - ✅ **v1.2 — domaine dédié et Google Analytics** : origine réservée `https://recensia.manica.fr` (fichier `CNAME`, page 404 à la racine), ce qui supprime le risque d'origine partagée (§7.5) ; Google Analytics 4 après accord, par envoi maison sans script ni cookie Google (§11), bandeau de consentement, contrôle sur la page de confidentialité, CSP `connect-src` étendue à `region1.google-analytics.com`, `sendBeacon` réservé à `src/analytics.js`.
 - ⚠️ **Points d'attention**
-  - Page de confidentialité à faire valider : éditeur, contact, exemption de consentement.
+  - Page de confidentialité à faire valider : exemption de consentement de la mesure d'audience, mentions RGPD (éditeur et contact renseignés en v1.2.1, repris des mentions légales de manica.fr).
   - Règles et actions à faire relire par un juriste (`reviewed: false`).
   - Calendrier vérifié automatiquement sur le JO : à confirmer par un juriste.
   - Test manuel des liens dans Outlook, Gmail, Teams, WhatsApp et Slack : à faire (protocoles et tableaux dans `docs/TESTS-MANUELS.md`).
