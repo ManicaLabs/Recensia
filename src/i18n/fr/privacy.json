@@ -12,12 +12,12 @@
   "summary": {
     "title": "En bref",
     "no_server": "Recensia n'a aucun serveur de stockage : les réponses sont chiffrées dans le navigateur du répondant, transmises par le canal choisi par le responsable (e‑mail, messagerie, fichier) et lisibles seulement dans le navigateur du responsable.",
-    "audience": "La mesure d'audience (GoatCounter) ne dépose aucun cookie : elle reçoit des chemins fixes et des informations techniques (navigateur, taille d'écran), jamais le contenu d'une campagne.",
+    "audience": "La mesure d'audience ne dépose aucun cookie : GoatCounter, et Google Analytics seulement avec votre accord, reçoivent des chemins fixes et des informations techniques (navigateur, taille d'écran), jamais le contenu d'une campagne.",
     "hosting": "Le site est hébergé par GitHub Pages, qui peut tenir des journaux techniques de connexion.",
     "shared_origin": "Recensia partage son origine ({origin}) avec les autres sites publiés à cette adresse : ces sites peuvent techniquement lire et modifier les données que Recensia enregistre dans ce navigateur (voir « Hébergement »)."
   },
   "audience": {
-    "title": "Mesure d'audience (GoatCounter)",
+    "title": "Mesure d'audience",
     "intro": "Recensia peut utiliser GoatCounter, un outil de mesure d'audience sans cookie, pour compter les pages consultées et quelques actions. Aucun identifiant n'est enregistré dans votre navigateur.",
     "account": "Le compte GoatCounter « manica » est commun aux outils publiés par Manica (dont Check-up IA) : tout ce que Recensia transmet commence par « recensia » et son titre par « Recensia · », pour être compté à part.",
     "paths": "Seuls les chemins fixes suivants peuvent être transmis :",
@@ -28,7 +28,7 @@
     "blocker": "Vous pouvez aussi la bloquer avec un bloqueur de contenu : l'application continue de fonctionner normalement.",
     "status_active": "Sur cette page : mesure d'audience active.",
     "status_inactive": "Sur cette page : mesure d'audience inactive, aucun script GoatCounter n'est chargé.",
-    "opt_out_text": "Vous pouvez refuser la mesure d'audience dans ce navigateur. Le choix est mémorisé localement (clé « skipgc », sans identifiant) et vaut aussi pour les autres outils Manica publiés à la même adresse.",
+    "opt_out_text": "Vous pouvez refuser la mesure d'audience dans ce navigateur. Le choix est mémorisé localement (clé « skipgc », sans identifiant) ; il arrête aussi les envois à Google Analytics.",
     "opt_out_do": "Ne plus compter mes visites",
     "opt_out_undo": "Accepter de nouveau la mesure",
     "opt_out_on": "Mesure refusée dans ce navigateur : aucune visite n'est comptée.",
@@ -36,7 +36,17 @@
     "opt_out_saved": "C'est noté : vos visites ne sont plus comptées, dès maintenant.",
     "opt_out_removed": "Mesure de nouveau acceptée ; elle reprendra au prochain chargement de l'application.",
     "opt_out_failed": "Votre choix n'a pas pu être enregistré (stockage du navigateur indisponible).",
-    "opt_out_unavailable": "Le stockage de ce navigateur est indisponible : la mesure d'audience ne compte de toute façon pas vos visites."
+    "opt_out_unavailable": "Le stockage de ce navigateur est indisponible : la mesure d'audience ne compte de toute façon pas vos visites.",
+    "google_title": "Google Analytics, avec votre accord",
+    "google_intro": "Si vous l'acceptez, Recensia transmet aussi à Google Analytics (Google Ireland Limited) les mêmes chemins fixes et les mêmes événements que ci-dessus, pour suivre la fréquentation des outils Manica au même endroit. Aucun script Google n'est chargé et aucun cookie n'est déposé : l'application envoie elle-même ces comptages.",
+    "google_data": "Chaque envoi contient : le chemin fixe, placé derrière l'adresse {url} ; le titre fixe de la page ; la langue du navigateur et la taille de l'écran ; un identifiant aléatoire et un compteur de visites, créés au moment de votre accord et gardés dans ce navigateur. Comme tout serveur web, Google reçoit aussi l'adresse IP et le type de navigateur. Ne sont jamais transmis : le contenu du lien de campagne, les codes, les clés, les noms ni aucun texte saisi.",
+    "google_legal": "Votre choix est gardé 6 mois dans ce navigateur, puis redemandé. Retirer votre accord efface aussitôt l'identifiant et arrête les envois. Refuser toute mesure d'audience (bouton ci-dessus) le retire aussi.",
+    "google_on": "Google Analytics : accepté dans ce navigateur.",
+    "google_denied": "Google Analytics : refusé dans ce navigateur, rien ne lui est envoyé.",
+    "google_ask": "Google Analytics : aucun choix enregistré, rien ne lui est envoyé.",
+    "google_off": "Google Analytics n'est pas proposé ici (application en local, hors HTTPS, stockage indisponible ou mesure d'audience refusée) : rien ne lui est envoyé.",
+    "google_accept": "Accepter Google Analytics",
+    "google_withdraw": "Retirer mon accord"
   },
   "campaign": {
     "title": "Données des campagnes",

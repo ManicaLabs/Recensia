@@ -6,7 +6,7 @@
 import { h, mount } from '../ui/dom.js';
 import { button, callout, icon } from '../ui/components.js';
 import {
-  ALLOWED_PATHS, ALLOWED_EVENTS, isAnalyticsEnabled, isOptedOut, publicPath, setOptOut,
+  ALLOWED_PATHS, ALLOWED_EVENTS, googleConsent, isAnalyticsEnabled, isOptedOut, publicPath, setGoogleConsent, setOptOut,
 } from '../analytics.js';
 
 const SECTIONS = ['audience', 'campaign', 'anonymity', 'retention', 'hosting', 'publisher'];
@@ -33,7 +33,38 @@ function section(key, t, ...content) {
     content);
 }
 
-/** Refus de la mesure (clé « skipgc », commune aux outils Manica publiés sur la même origine). */
+/** Accord pour Google Analytics (envoi maison, sans script ni cookie Google) : état courant, accepter ou retirer. */
+function googleControl(t) {
+  const status = h('p', { class: 'status-line', role: 'status' });
+  const host = h('div', { id: 'privacy-google-consent', class: 'stack' }, status);
+  if (googleConsent() === null) {
+    status.textContent = t('privacy.audience.google_off');
+    return host;
+  }
+  const btn = button('', () => {
+    setGoogleConsent(googleConsent() !== 'granted');
+    document.getElementById('consent-banner')?.remove();
+    draw();
+  }, { variant: 'secondary' });
+  const label = btn.querySelector('.btn-label');
+  const actions = h('div', { class: 'cluster' }, btn);
+  function draw() {
+    const choice = googleConsent();
+    actions.hidden = choice === null;
+    label.textContent = choice === 'granted' ? t('privacy.audience.google_withdraw') : t('privacy.audience.google_accept');
+    if (choice === 'granted') status.textContent = t('privacy.audience.google_on');
+    else if (choice === 'denied') status.textContent = t('privacy.audience.google_denied');
+    else if (choice === 'ask') status.textContent = t('privacy.audience.google_ask');
+    else status.textContent = t('privacy.audience.google_off');
+  }
+  // Choix fait ailleurs (bandeau du haut de page, refus de toute mesure ci-dessous) : l'état affiché suit.
+  host.addEventListener('recensia:consent', draw);
+  draw();
+  host.append(actions);
+  return host;
+}
+
+/** Refus de la mesure (clé « skipgc », lue aussi par le script GoatCounter) : arrête aussi les envois à Google Analytics. */
 function optOutControl(t) {
   const status = h('p', { class: 'status-line', role: 'status' });
   const host = h('div', { id: 'privacy-opt-out', class: 'stack' }, h('p', null, t('privacy.audience.opt_out_text')), status);
@@ -51,6 +82,7 @@ function optOutControl(t) {
     }
     current = next;
     draw(true);
+    document.getElementById('privacy-google-consent')?.dispatchEvent(new Event('recensia:consent'));
   }, { variant: 'secondary', attrs: { 'aria-pressed': 'false' } });
   const label = btn.querySelector('.btn-label');
   function draw(changed) {
@@ -118,7 +150,12 @@ export async function render(root, { ctx }) {
       h('p', null, t('privacy.audience.technical')),
       h('p', null, t('privacy.audience.local')),
       h('p', null, t('privacy.audience.blocker')),
-      optOutControl(t)),
+      optOutControl(t),
+      h('h3', null, t('privacy.audience.google_title')),
+      h('p', null, t('privacy.audience.google_intro')),
+      h('p', null, t('privacy.audience.google_data', vars)),
+      h('p', null, t('privacy.audience.google_legal')),
+      googleControl(t)),
 
     section('campaign', t,
       h('p', null, t('privacy.campaign.link')),

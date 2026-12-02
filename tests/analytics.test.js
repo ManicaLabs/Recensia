@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {
   ALLOWED_PATHS, ALLOWED_EVENTS, initAnalytics, trackView, trackEvent, trackRoute, pathForRoute,
   isValidCode, isLocalHost, shouldLoad, isAnalyticsEnabled, publicPath, publicTitle, SITE_PREFIX, isOptedOut, setOptOut,
+  GOOGLE_ENDPOINT, googleConsent, setGoogleConsent,
 } from '../src/analytics.js';
 import { config } from '../config.js';
 import { listFiles, readSource, lineOf } from './helpers/source-scan.js';
 
-const PROD = { protocol: 'https:', hostname: 'manicalabs.github.io' };
+const PROD = { protocol: 'https:', hostname: 'recensia.manica.fr' };
 
 function fakeEnv() {
   const scripts = [];
@@ -74,7 +75,7 @@ describe('chargement du script', () => {
     assert.ok(isValidCode('mon-site-2'));
     for (const bad of ['', 'Recensia', 'a b', 'a.b', 'x'.repeat(64), 'évian', null, undefined, 42]) assert.equal(isValidCode(bad), false, String(bad));
     for (const host of ['localhost', '127.0.0.1', '[::1]', 'app.localhost', 'LOCALHOST', '']) assert.ok(isLocalHost(host), host);
-    assert.equal(isLocalHost('manicalabs.github.io'), false);
+    assert.equal(isLocalHost('recensia.manica.fr'), false);
     assert.equal(shouldLoad({ goatcounterCode: 'recensia' }, PROD), true);
     assert.equal(shouldLoad({ goatcounterCode: 'recensia' }, { protocol: 'http:', hostname: 'example.com' }), false);
     assert.equal(shouldLoad({ goatcounterCode: 'recensia' }, { protocol: 'file:', hostname: '' }), false);
@@ -284,19 +285,141 @@ describe('compte partagé « manica » : Recensia se distingue par son préfixe'
   });
 });
 
-describe('refus de la mesure (clé skipgc, commune aux outils Manica)', () => {
-  function withStorage(storage, fn) {
-    const saved = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
-    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => { if (!storage) throw new Error('bloqué'); return storage; } });
-    try { return fn(); } finally {
-      if (saved) Object.defineProperty(globalThis, 'localStorage', saved);
-      else delete globalThis.localStorage;
-    }
+function withStorage(storage, fn) {
+  const saved = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => { if (!storage) throw new Error('bloqué'); return storage; } });
+  try { return fn(); } finally {
+    if (saved) Object.defineProperty(globalThis, 'localStorage', saved);
+    else delete globalThis.localStorage;
   }
-  const memoryStorage = () => {
-    const m = new Map();
-    return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m };
-  };
+}
+const memoryStorage = () => {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m };
+};
+
+describe('Google Analytics : envoi maison, seulement après accord', () => {
+  const GA = { goatcounterCode: '', gaMeasurementId: 'G-HFK8H5MHCH' };
+  const HOST = { protocol: 'https:', hostname: 'recensia.manica.fr' };
+  const CONSENT = 'recensia:ga-consent';
+  // L'adresse de départ porte volontairement un fichier, des paramètres et un fragment : rien de cela ne doit partir.
+  function googleEnv() {
+    const beacons = [];
+    const window = {
+      navigator: { language: 'fr-FR', sendBeacon: (url) => { beacons.push(new URL(url)); return true; } },
+      screen: { width: 1280, height: 720 },
+    };
+    return { window, beacons, baseUrl: 'https://recensia.manica.fr/index.html?jeton=SECRET#/c/SECRET' };
+  }
+
+  test('config.js : flux de la propriété Recensia, point de collecte présent dans la CSP sans aucun script Google', () => {
+    assert.equal(config.gaMeasurementId, 'G-HFK8H5MHCH');
+    for (const file of ['index.html', '404.html']) {
+      const csp = /Content-Security-Policy" content="([^"]*)"/.exec(readSource(file))?.[1] ?? '';
+      assert.match(csp, new RegExp(`connect-src [^;]*${new URL(GOOGLE_ENDPOINT).origin.replace(/[.]/g, '\\.')}`), `${file} connect-src`);
+      assert.doesNotMatch(/script-src [^;]*/.exec(csp)[0], /google/, `${file} script-src`);
+    }
+  });
+
+  test('sans accord : le choix est à demander, rien ne part', () => withStorage(memoryStorage(), () => {
+    const env = googleEnv();
+    initAnalytics(GA, HOST, env);
+    assert.equal(googleConsent(), 'ask');
+    assert.equal(trackView('/home'), false);
+    assert.equal(trackEvent('event/campaign_created'), false);
+    assert.equal(env.beacons.length, 0);
+  }));
+
+  test('accord : la page affichée part aussitôt, avec des valeurs fixes seulement', () => withStorage(memoryStorage(), () => {
+    const env = googleEnv();
+    initAnalytics(GA, HOST, env);
+    trackView('/form');
+    assert.equal(setGoogleConsent(true), true);
+    assert.equal(googleConsent(), 'granted');
+    assert.equal(env.beacons.length, 1);
+    const [view] = env.beacons;
+    assert.equal(view.origin + view.pathname, GOOGLE_ENDPOINT);
+    const sent = Object.fromEntries(view.searchParams);
+    assert.equal(sent.tid, 'G-HFK8H5MHCH');
+    assert.equal(sent.en, 'page_view');
+    assert.equal(sent.dl, 'https://recensia.manica.fr/form');
+    assert.equal(sent.dt, publicTitle('/form'));
+    assert.equal(sent.gcs, 'G101'); // audience acceptée, publicité refusée
+    assert.match(sent.cid, /^\d+\.\d+$/);
+    assert.equal(sent._fv, '1');
+    assert.equal(sent._ss, '1');
+    assert.equal('dr' in sent, false, 'aucun référent');
+    assert.doesNotMatch(view.href, /SECRET|%23|jeton/);
+
+    assert.equal(trackEvent('event/campaign_created'), true);
+    const event = Object.fromEntries(env.beacons[1].searchParams);
+    assert.equal(event.en, 'campaign_created');
+    assert.equal(event.dl, 'https://recensia.manica.fr/form');
+    assert.equal(event.cid, sent.cid);
+    assert.equal('_fv' in event || '_ss' in event, false);
+    assert.equal(trackView('/inconnu'), false, 'hors liste blanche');
+    assert.equal(env.beacons.length, 2);
+  }));
+
+  test('retrait de l\'accord : identifiant effacé, envois arrêtés', () => withStorage(memoryStorage(), () => {
+    const env = googleEnv();
+    initAnalytics(GA, HOST, env);
+    setGoogleConsent(true);
+    assert.match(globalThis.localStorage.getItem(CONSENT), /"cid"/);
+    assert.equal(setGoogleConsent(false), true);
+    assert.equal(googleConsent(), 'denied');
+    assert.doesNotMatch(globalThis.localStorage.getItem(CONSENT), /cid|sessions/);
+    assert.equal(trackView('/home'), false);
+    assert.equal(env.beacons.length, 0);
+  }));
+
+  test('refus de toute mesure (skipgc) : accord effacé, Google Analytics n\'est plus proposé', () => withStorage(memoryStorage(), () => {
+    const env = googleEnv();
+    initAnalytics(GA, HOST, env);
+    setGoogleConsent(true);
+    setOptOut(true);
+    assert.equal(globalThis.localStorage.getItem(CONSENT), null);
+    assert.equal(googleConsent(), null);
+    assert.equal(trackView('/home'), false);
+    initAnalytics(GA, HOST, googleEnv());
+    assert.equal(googleConsent(), null, 'toujours refusé au chargement suivant');
+    setOptOut(false);
+  }));
+
+  test('accord de plus de 6 mois : redemandé, plus rien ne part', () => withStorage(memoryStorage(), () => {
+    const env = googleEnv();
+    initAnalytics(GA, HOST, env);
+    setGoogleConsent(true);
+    const saved = JSON.parse(globalThis.localStorage.getItem(CONSENT));
+    globalThis.localStorage.setItem(CONSENT, JSON.stringify({ ...saved, date: Date.now() - 183 * 24 * 3600 * 1000 }));
+    assert.equal(googleConsent(), 'ask');
+    assert.equal(trackView('/home'), false);
+    assert.equal(globalThis.localStorage.getItem(CONSENT), null);
+  }));
+
+  test('en local, hors HTTPS, sans identifiant ou stockage bloqué : non proposé', () => {
+    withStorage(memoryStorage(), () => {
+      for (const [cfg, location] of [
+        [GA, { protocol: 'https:', hostname: 'localhost' }],
+        [GA, { protocol: 'http:', hostname: 'recensia.manica.fr' }],
+        [{ goatcounterCode: '' }, HOST],
+        [{ goatcounterCode: '', gaMeasurementId: 'UA-1' }, HOST],
+      ]) {
+        const env = googleEnv();
+        initAnalytics(cfg, location, env);
+        assert.equal(googleConsent(), null);
+        assert.equal(setGoogleConsent(true), false);
+        assert.equal(env.beacons.length, 0);
+      }
+    });
+    withStorage(null, () => {
+      initAnalytics(GA, HOST, googleEnv());
+      assert.equal(googleConsent(), null);
+    });
+  });
+});
+
+describe('refus de la mesure (clé skipgc)', () => {
 
   test('refus mémorisé : aucun script chargé, aucun envoi', () => withStorage(memoryStorage(), () => {
     assert.equal(isOptedOut(), false);

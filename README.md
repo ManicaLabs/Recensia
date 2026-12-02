@@ -5,7 +5,7 @@ artificielle** auprès de ses équipes, à les **classer** (niveau AI Act d'un c
 données de l'autre), à **piloter un plan d'actions** et à **exporter un registre** prêt à l'emploi.
 
 Application web progressive (PWA) gratuite, sans compte et **sans serveur de stockage** :
-<https://manicalabs.github.io/Recensia/>
+<https://recensia.manica.fr/>
 
 > **Recensia est un outil d'organisation, pas un avis juridique.** Toute classification est
 > indicative et doit être confirmée par un juriste ou votre DPO.
@@ -26,6 +26,7 @@ Application web progressive (PWA) gratuite, sans compte et **sans serveur de sto
   que le canal de retour (un e-mail, par exemple) peut, lui, révéler l'expéditeur.
 - **Mesure d'audience minimale.** GoatCounter, sans cookie, avec une liste blanche de chemins fixes
   et désactivé en local ; aucun script chargé tant que `goatcounterCode` est vide dans `config.js`.
+  Google Analytics ne reçoit ces mêmes chemins qu'après accord du visiteur, sans script ni cookie Google.
 - **Hors ligne.** Le service worker met en cache l'application, ses données et ses bibliothèques.
 - **Sans build.** HTML, CSS et modules ES servis tels quels ; bibliothèques vendorisées dans
   `vendor/` (fflate, SheetJS, générateur de QR code). Aucune dépendance npm.

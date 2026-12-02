@@ -121,5 +121,13 @@
     "medium": "Moyenne",
     "low": "Basse"
   },
+  "consent": {
+    "label": "Mesure d'audience Google Analytics",
+    "text": "Acceptez-vous que Recensia compte aussi vos visites avec Google Analytics ? Seuls des noms de pages fixes sont transmis, jamais le contenu d'une campagne ; aucun script ni cookie Google.",
+    "more": "En savoir plus",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "saved": "Choix enregistré."
+  },
   "disclaimer": "Classification indicative, à confirmer — ceci n'est pas un avis juridique."
 }

@@ -832,7 +832,7 @@ function hostOf(url) {
 function urlAllowed(file, url) {
   const host = hostOf(url);
   if (ALWAYS_ALLOWED_HOSTS.some((allow) => allow(host))) return true;
-  if (file === 'src/analytics.js') return host === 'gc.zgo.at' || host === 'goatcounter.com' || host.endsWith('.goatcounter.com');
+  if (file === 'src/analytics.js') return host === 'gc.zgo.at' || host === 'goatcounter.com' || host.endsWith('.goatcounter.com') || host === 'region1.google-analytics.com';
   if (file.startsWith('src/share/')) return true;
   return false;
 }

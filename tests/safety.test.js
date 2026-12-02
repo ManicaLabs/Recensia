@@ -18,7 +18,7 @@ import { openStore } from '../src/storage/store.js';
 import { register, t } from '../src/i18n.js';
 import { render as renderPrivacy, originScope } from '../src/views/privacy.js';
 
-const CSP = "default-src 'self'; script-src 'self' https://gc.zgo.at; connect-src 'self' https://manica.goatcounter.com; "
+const CSP = "default-src 'self'; script-src 'self' https://gc.zgo.at; connect-src 'self' https://manica.goatcounter.com https://region1.google-analytics.com; "
   + "img-src 'self' data: blob: https://manica.goatcounter.com; style-src 'self'; font-src 'self'; object-src 'none'; "
   + "base-uri 'self'; form-action 'none'; manifest-src 'self'; worker-src 'self'";
 
@@ -62,11 +62,15 @@ describe('interdits dans src/ (commentaires exclus)', () => {
   test('aucun autre moyen de requête réseau', () => {
     const problems = scan([
       ['XMLHttpRequest', /\bXMLHttpRequest\b/],
-      ['sendBeacon', /\bsendBeacon\b/],
       ['WebSocket', /\bWebSocket\b/],
       ['EventSource', /\bEventSource\b/],
       ['import() distant', /\bimport\s*\(\s*['"`]https?:/],
     ]);
+    assert.deepEqual(problems, [], problems.join('\n'));
+  });
+
+  test('sendBeacon uniquement dans src/analytics.js (envoi à Google Analytics après accord)', () => {
+    const problems = scan([['sendBeacon', /\bsendBeacon\b/]], { allow: (file) => file === 'src/analytics.js' });
     assert.deepEqual(problems, [], problems.join('\n'));
   });
 
@@ -277,9 +281,9 @@ describe('404.html : liens dont le « # » a été encodé', () => {
       assert.deepEqual(projectPathOf(value, base).ok, true, `${value} doit commencer par ${base}`);
     }
     for (const bad of ['404.js', '../404.js', '../../404.js', '/404.js', '/src/styles/app.css', '/Recensia/../404.js', '/Recensia/%2e%2e/404.js', '/RecensiaBis/404.js']) {
-      assert.equal(projectPathOf(bad, base).ok, false, bad);
+      assert.equal(projectPathOf(bad, '/Recensia/').ok, false, bad);
     }
-    assert.deepEqual(projectPathOf('/Recensia/src/styles/app.css?v=1', base), { ok: true, path: 'src/styles/app.css' });
+    assert.deepEqual(projectPathOf('/Recensia/src/styles/app.css?v=1', '/Recensia/'), { ok: true, path: 'src/styles/app.css' });
     assert.deepEqual(projectPathOf('/404.js', '/'), { ok: true, path: '404.js' }, 'domaine dédié (CNAME)');
   });
 

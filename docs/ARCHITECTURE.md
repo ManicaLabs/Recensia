@@ -12,7 +12,7 @@ publique listée ici doit être répercutée dans ce fichier dans le même commi
   `src/export/csv.js`, `src/export/registry.js`, `src/analytics.js` pour la partie liste blanche,
   `src/storage/` backend mémoire) : aucun accès au DOM **à l'import**, exécutables sous
   `node --test` (Node ≥ 20, `globalThis.crypto`).
-- **Aucune requête réseau** hors GoatCounter : seul `src/data.js` fait des `fetch`, et uniquement
+- **Aucune requête réseau** hors mesure d'audience (GoatCounter ; Google Analytics après accord, par `sendBeacon`) : seul `src/data.js` fait des `fetch`, et uniquement
   vers des fichiers du site (`data/*.json`, `src/i18n/**`).
 - **Jamais `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`** avec des données.
   Tout passe par `h()` (`src/ui/dom.js`) qui utilise `textContent`. Seule exception tolérée :
@@ -559,5 +559,7 @@ Ces points précisent ou étendent le contrat ; ils font foi pour les vues à ve
   `isOptedOut()` → `true | false | null`, `setOptOut(refused)` → `boolean` (arrête aussitôt les envois).
 - `src/ui/safe-storage.js` : `analyticsOptOut()`, `setAnalyticsOptOut(refused)` : clé brute `skipgc` (hors préfixe
   `recensia:`), lue aussi par count.v5.js et partagée avec les autres outils Manica de l'origine.
+- Google Analytics (après accord, sans script Google) : `googleConsent()` → `'granted' | 'denied' | 'ask' | null`,
+  `setGoogleConsent(granted)` → `boolean` ; `config.gaMeasurementId` ; `connect-src` autorise `https://region1.google-analytics.com`.
 - `config.js` : `goatcounterCode: 'manica'` ; la CSP d'`index.html` et de `404.html` autorise
   `https://manica.goatcounter.com` (test : `tests/analytics.test.js`).

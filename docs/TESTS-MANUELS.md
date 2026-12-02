@@ -24,7 +24,7 @@ aux exécutions suivantes. L'intégrateur reporte l'état dans le CDC (§5bis) q
   données réelles. Les codes et fichiers produits pendant les tests ne sont pas versionnés
   (`tools/check.mjs` refuse les `.rcn`, `.recensia-key` et sauvegardes dans le dépôt).
 - **Personne** : prénom et nom, ou « automatisé » pour une exécution par script (préciser l'outil).
-- Adresse de production : <https://manicalabs.github.io/Recensia/>. Après un déploiement, attendre la
+- Adresse de production : <https://recensia.manica.fr/>. Après un déploiement, attendre la
   fin du build GitHub Pages et recharger (bouton « Recharger » de la bannière, ou rechargement forcé).
 
 ### Quand refaire quoi
@@ -204,7 +204,7 @@ des e-mails (Proofpoint, Mimecast…) : noter son nom.
 1. Envoyer L1 et L2 par **Ouvrir dans ma messagerie** vers une boîte du locataire.
 2. **Outlook web** : survoler le lien et noter l'adresse affichée (forme attendue :
    `https://<région>.safelinks.protection.outlook.com/?url=…&data=…`). Cliquer : la barre d'adresse
-   doit finir sur `https://manicalabs.github.io/Recensia/#/c/…` (ou `#/i/…`) **complet** ; comparer
+   doit finir sur `https://recensia.manica.fr/#/c/…` (ou `#/i/…`) **complet** ; comparer
    l'empreinte (L1) ou le nombre de codes détectés (L2) avec l'original.
 3. **Outlook bureau (Windows)** : selon la version et la stratégie, le lien est réécrit comme dans
    Outlook web ou vérifié au moment du clic sans réécriture visible ; noter le cas, mêmes contrôles.
@@ -226,15 +226,15 @@ des e-mails (Proofpoint, Mimecast…) : noter son nom.
   repli L4 doit suffire.
 - **Citation « > »** : répondre en texte brut à un e-mail contenant L2 ; coller toute la réponse dans
   **Importer des codes** et noter si le code est retrouvé.
-- **« # » encodé en `%23`** : ouvrir à la main `https://manicalabs.github.io/Recensia/%23/c/<config>`
+- **« # » encodé en `%23`** : ouvrir à la main `https://recensia.manica.fr/%23/c/<config>`
   (remplacer `#` par `%23` dans L1) et la même chose avec L2. Attendu : la page 404 du site
-  (`404.html`) renvoie aussitôt vers `…/Recensia/#/c/<config>` et le formulaire s'ouvre. Contrôle
+  (`404.html`) renvoie aussitôt vers `…/#/c/<config>` et le formulaire s'ouvre. Contrôle
   rapide en ligne de commande :
 
   ```sh
-  curl -s -o /dev/null -w '%{http_code}\n' 'https://manicalabs.github.io/Recensia/%23/c/abc'
+  curl -s -o /dev/null -w '%{http_code}\n' 'https://recensia.manica.fr/%23/c/abc'
   # 404 attendu (statut), mais le contenu doit être la page 404.html de Recensia, pas celle de GitHub :
-  curl -s 'https://manicalabs.github.io/Recensia/%23/c/abc' | grep -c 'id="nf-broken"'   # 1 attendu
+  curl -s 'https://recensia.manica.fr/%23/c/abc' | grep -c 'id="nf-broken"'   # 1 attendu
   ```
 
   Une adresse abîmée qui ne peut pas être réparée affiche « Lien abîmé » avec la consigne de demander
@@ -391,7 +391,7 @@ Appareils : un **iPhone** (iOS récent, Safari ; sur iOS 16.4 et suivants, refai
 depuis Chrome ou Edge si possible), un **téléphone Android** (Chrome) et, si disponible, un téléphone
 Samsung (Samsung Internet). Noter le modèle, la version du système et du navigateur.
 
-1. **Installation.** Ouvrir <https://manicalabs.github.io/Recensia/> et attendre la fin du chargement.
+1. **Installation.** Ouvrir <https://recensia.manica.fr/> et attendre la fin du chargement.
    - Android, Chrome : menu ⋮ → **Installer l'application** (ou **Ajouter à l'écran d'accueil**) ;
      noter si une proposition d'installation apparaît d'elle-même.
    - iPhone, Safari : bouton **Partager** → **Sur l'écran d'accueil** → **Ajouter**.
@@ -434,6 +434,10 @@ Samsung (Samsung Internet). Noter le modèle, la version du système et du navig
 
 ## 7. Origine partagée, intégrité du cache hors ligne et page 404
 
+> **Depuis la v1.2**, Recensia est seul sur son origine `https://recensia.manica.fr` (fichier `CNAME`) : à l'étape 2
+> la page de confidentialité doit afficher « publié à la racine de son origine », et la page 404 charge ses
+> ressources depuis `/` (et non `/Recensia/`). Le reste du protocole décrit le cas d'une origine partagée.
+
 Les navigateurs cloisonnent IndexedDB, le stockage local et le cache du service worker **par origine**
 (`https://manicalabs.github.io`), pas par chemin (`/Recensia/`). Tout autre site publié sous la même
 origine peut lire et modifier les données de Recensia dans ce navigateur (campagnes et clés privées,
@@ -457,7 +461,7 @@ ne charge rien hors de `/Recensia/`, et la page de confidentialité décrit la s
 
    ```js
    const [name] = (await caches.keys()).filter((n) => n.startsWith('recensia-'));
-   await (await caches.open(name)).put('https://manicalabs.github.io/Recensia/src/views/home.js',
+   await (await caches.open(name)).put('https://recensia.manica.fr/src/views/home.js',
      new Response("export async function render(root) { root.textContent = 'MODIFIÉ'; }",
        { headers: { 'content-type': 'text/javascript' } }));
    ```
@@ -466,12 +470,12 @@ ne charge rien hors de `/Recensia/`, et la page de confidentialité décrit la s
    Application → Stockage du cache : l'entrée `src/views/home.js` contient de nouveau le vrai module.
    Refaire l'essai réseau coupé : l'accueil ne s'affiche pas (fichier écarté, réseau absent), mais
    « MODIFIÉ » n'apparaît pas non plus ; au retour du réseau, l'accueil revient.
-4. **Page 404 limitée au projet.** Ouvrir `https://manicalabs.github.io/Recensia/inconnu/page` et
-   `https://manicalabs.github.io/Recensia/%23/c/abc` avec l'onglet Réseau ouvert : aucune requête hors
+4. **Page 404 limitée au projet.** Ouvrir `https://recensia.manica.fr/inconnu/page` et
+   `https://recensia.manica.fr/%23/c/abc` avec l'onglet Réseau ouvert : aucune requête hors
    de `/Recensia/` (pas de `/404.js` ni de `/src/styles/app.css` à la racine). Contrôle rapide :
 
    ```sh
-   curl -s 'https://manicalabs.github.io/Recensia/inconnu/page' | grep -oE '(src|href)="[^"]*"'
+   curl -s 'https://recensia.manica.fr/inconnu/page' | grep -oE '(src|href)="[^"]*"'
    # seulement des adresses « /Recensia/… » attendues
    ```
 

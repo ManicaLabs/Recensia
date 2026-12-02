@@ -4,7 +4,9 @@ import { config } from '../config.js';
 import { startRouter, navigate, baseUrlFrom } from './router.js';
 import { i18n, t } from './i18n.js';
 import { data } from './data.js';
-import { initAnalytics, trackView, trackEvent, trackRoute } from './analytics.js';
+import {
+  initAnalytics, trackView, trackEvent, trackRoute, googleConsent, setGoogleConsent,
+} from './analytics.js';
 import { h, mount, announce } from './ui/dom.js';
 import { toast, icon, button, watchBottomOverlays } from './ui/components.js';
 
@@ -177,6 +179,27 @@ function showStorageBanner(store) {
     h('p', { class: 'banner-text' }, message)));
 }
 
+// Accord pour Google Analytics (envoi maison, sans script ni cookie Google) : demandé tant qu'aucun choix
+// valable n'est enregistré. Deux boutons de même poids ; le choix se modifie ensuite sur la page Confidentialité.
+function showConsentBanner() {
+  if (googleConsent() !== 'ask') return;
+  const banners = document.getElementById('app-banners');
+  if (!banners) return;
+  const choose = (granted) => {
+    setGoogleConsent(granted);
+    banner.remove();
+    document.getElementById('app')?.focus();
+    announce(t('common.consent.saved'));
+    // Page Confidentialité affichée : son contrôle suit le choix.
+    document.getElementById('privacy-google-consent')?.dispatchEvent(new Event('recensia:consent'));
+  };
+  const banner = h('div', { id: 'consent-banner', class: 'banner', role: 'region', 'aria-label': t('common.consent.label') },
+    h('p', { class: 'banner-text' }, t('common.consent.text'), ' ', h('a', { href: '#/privacy' }, t('common.consent.more'))),
+    button(t('common.consent.accept'), () => choose(true), { size: 'sm' }),
+    button(t('common.consent.refuse'), () => choose(false), { size: 'sm' }));
+  banners.appendChild(banner);
+}
+
 // Textes statiques d'index.html : data-i18n (contenu) et data-i18n-aria-label (étiquette).
 // Sans catalogue chargé, le texte français d'origine reste en place.
 function applyChromeTexts() {
@@ -283,7 +306,8 @@ async function boot() {
   ]);
 
   setupChrome();
-  initAnalytics(config, globalThis.location);
+  const baseUrl = baseUrlFrom(globalThis.location.href);
+  initAnalytics(config, globalThis.location, { baseUrl });
 
   const ctx = {
     store,
@@ -294,11 +318,12 @@ async function boot() {
     config,
     track: Object.freeze({ view: trackView, event: trackEvent }),
     toast,
-    baseUrl: baseUrlFrom(globalThis.location.href),
+    baseUrl,
     setTitle,
   };
 
   showStorageBanner(store);
+  showConsentBanner();
   setupServiceWorker();
   startRouter((route) => {
     renderRoute(route, ctx, root).catch((err) => console.error('[Recensia] Erreur de navigation.', err));
